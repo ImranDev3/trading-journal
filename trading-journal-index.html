@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Trading Journal — Imran Hossain</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #070b12;
+    --surface: #0d1520;
+    --surface2: #111d2e;
+    --border: #1a2d45;
+    --accent: #00c8ff;
+    --accent2: #0af5b0;
+    --red: #ff3d5a;
+    --green: #00e676;
+    --yellow: #ffd600;
+    --text: #c8dff5;
+    --muted: #4a6580;
+    --font-mono: 'Share Tech Mono', monospace;
+    --font-main: 'Rajdhani', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-main); font-size: 15px; min-height: 100vh; }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image: linear-gradient(rgba(0,200,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,200,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px; pointer-events: none; z-index: 0;
+  }
+  .wrapper { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-icon { width: 40px; height: 40px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .logo-text { font-size: 22px; font-weight: 700; letter-spacing: 2px; color: #fff; text-transform: uppercase; }
+  .logo-sub { font-size: 11px; color: var(--muted); letter-spacing: 3px; font-family: var(--font-mono); }
+  .header-date { font-family: var(--font-mono); font-size: 12px; color: var(--muted); text-align: right; }
+  .stats-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 24px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; position: relative; overflow: hidden; }
+  .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .stat-label { font-size: 10px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; font-family: var(--font-mono); margin-bottom: 6px; }
+  .stat-value { font-size: 24px; font-weight: 700; color: #fff; font-family: var(--font-mono); }
+  .stat-value.green { color: var(--green); } .stat-value.red { color: var(--red); } .stat-value.yellow { color: var(--yellow); }
+  .main-grid { display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .panel-header { background: var(--surface2); padding: 14px 18px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); }
+  .panel-header h2 { font-size: 13px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); }
+  .panel-body { padding: 18px; }
+  .form-row { margin-bottom: 13px; }
+  .form-row label { display: block; font-size: 10px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; font-family: var(--font-mono); margin-bottom: 5px; }
+  .form-row input, .form-row select, .form-row textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 9px 12px; color: var(--text); font-family: var(--font-mono); font-size: 13px; outline: none; transition: border-color 0.2s; }
+  .form-row input:focus, .form-row select:focus, .form-row textarea:focus { border-color: var(--accent); }
+  .form-row select option { background: var(--bg); }
+  .form-row textarea { resize: vertical; min-height: 60px; }
+  .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .direction-btns, .result-btns { display: flex; gap: 8px; }
+  .dir-btn, .res-btn { flex: 1; padding: 9px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-family: var(--font-mono); font-size: 12px; cursor: pointer; letter-spacing: 1px; transition: all 0.2s; font-weight: 700; }
+  .dir-btn.long.active { background: rgba(0,230,118,0.15); border-color: var(--green); color: var(--green); }
+  .dir-btn.short.active { background: rgba(255,61,90,0.15); border-color: var(--red); color: var(--red); }
+  .res-btn.win.active { background: rgba(0,230,118,0.15); border-color: var(--green); color: var(--green); }
+  .res-btn.loss.active { background: rgba(255,61,90,0.15); border-color: var(--red); color: var(--red); }
+  .res-btn.be.active { background: rgba(255,214,0,0.15); border-color: var(--yellow); color: var(--yellow); }
+  .dir-btn:hover, .res-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-submit { width: 100%; padding: 12px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; border-radius: 8px; color: #000; font-family: var(--font-main); font-size: 14px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; margin-top: 8px; transition: opacity 0.2s, transform 0.1s; }
+  .btn-submit:hover { opacity: 0.9; transform: translateY(-1px); }
+  .trades-panel { display: flex; flex-direction: column; }
+  .filter-row { display: flex; gap: 8px; padding: 14px 18px; background: var(--surface2); border-bottom: 1px solid var(--border); flex-wrap: wrap; align-items: center; }
+  .filter-btn { padding: 5px 12px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-family: var(--font-mono); font-size: 11px; cursor: pointer; letter-spacing: 1px; transition: all 0.2s; }
+  .filter-btn.active, .filter-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,200,255,0.08); }
+  .filter-label { font-size: 10px; color: var(--muted); letter-spacing: 2px; font-family: var(--font-mono); margin-right: 4px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th { background: var(--surface2); padding: 10px 14px; text-align: left; font-size: 10px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; font-family: var(--font-mono); white-space: nowrap; border-bottom: 1px solid var(--border); }
+  td { padding: 11px 14px; font-family: var(--font-mono); font-size: 12px; border-bottom: 1px solid rgba(26,45,69,0.5); white-space: nowrap; }
+  tr:hover td { background: rgba(0,200,255,0.04); }
+  tr:last-child td { border-bottom: none; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+  .badge-long { background: rgba(0,230,118,0.15); color: var(--green); border: 1px solid rgba(0,230,118,0.3); }
+  .badge-short { background: rgba(255,61,90,0.15); color: var(--red); border: 1px solid rgba(255,61,90,0.3); }
+  .badge-win { background: rgba(0,230,118,0.15); color: var(--green); }
+  .badge-loss { background: rgba(255,61,90,0.15); color: var(--red); }
+  .badge-be { background: rgba(255,214,0,0.15); color: var(--yellow); }
+  .badge-msnr { background: rgba(0,200,255,0.12); color: var(--accent); border: 1px solid rgba(0,200,255,0.25); }
+  .badge-alch { background: rgba(147,51,234,0.15); color: #c084fc; border: 1px solid rgba(147,51,234,0.3); }
+  .badge-crt { background: rgba(255,166,0,0.12); color: #ffa600; border: 1px solid rgba(255,166,0,0.25); }
+  .r-positive { color: var(--green); font-weight: 700; } .r-negative { color: var(--red); font-weight: 700; } .r-zero { color: var(--yellow); font-weight: 700; }
+  .delete-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 2px 6px; border-radius: 4px; transition: color 0.2s; }
+  .delete-btn:hover { color: var(--red); }
+  .empty-state { padding: 48px; text-align: center; color: var(--muted); font-family: var(--font-mono); font-size: 13px; }
+  .empty-state .icon { font-size: 36px; margin-bottom: 12px; opacity: 0.4; }
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--surface2); border: 1px solid var(--accent); border-radius: 8px; padding: 12px 20px; font-family: var(--font-mono); font-size: 13px; color: var(--accent); z-index: 1000; transform: translateY(80px); opacity: 0; transition: all 0.3s; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } .stats-row { grid-template-columns: repeat(3, 1fr); } }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">📈</div>
+      <div>
+        <div class="logo-text">Trading Journal</div>
+        <div class="logo-sub">IMRAN HOSSAIN · SMC TRADER</div>
+      </div>
+    </div>
+    <div class="header-date" id="headerDate"></div>
+  </header>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-label">Total Trades</div><div class="stat-value" id="statTotal">0</div></div>
+    <div class="stat-card"><div class="stat-label">Win Rate</div><div class="stat-value yellow" id="statWR">0%</div></div>
+    <div class="stat-card"><div class="stat-label">Total R</div><div class="stat-value" id="statR">0R</div></div>
+    <div class="stat-card"><div class="stat-label">Best Trade</div><div class="stat-value green" id="statBest">0R</div></div>
+    <div class="stat-card"><div class="stat-label">Worst Trade</div><div class="stat-value red" id="statWorst">0R</div></div>
+  </div>
+  <div class="main-grid">
+    <div class="panel">
+      <div class="panel-header"><span>⚡</span><h2>Log New Trade</h2></div>
+      <div class="panel-body">
+        <div class="form-grid-2">
+          <div class="form-row"><label>Date</label><input type="date" id="tradeDate" /></div>
+          <div class="form-row"><label>Pair / Asset</label><input type="text" id="tradePair" placeholder="e.g. XAUUSD" /></div>
+        </div>
+        <div class="form-row">
+          <label>Direction</label>
+          <div class="direction-btns">
+            <button class="dir-btn long" onclick="selectDir(this,'LONG')">▲ LONG</button>
+            <button class="dir-btn short" onclick="selectDir(this,'SHORT')">▼ SHORT</button>
+          </div>
+        </div>
+        <div class="form-grid-3">
+          <div class="form-row"><label>Entry</label><input type="number" id="tradeEntry" placeholder="0.00" step="any" /></div>
+          <div class="form-row"><label>Stop Loss</label><input type="number" id="tradeSL" placeholder="0.00" step="any" /></div>
+          <div class="form-row"><label>Take Profit</label><input type="number" id="tradeTP" placeholder="0.00" step="any" /></div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label>Strategy</label>
+            <select id="tradeStrategy">
+              <option value="">Select...</option>
+              <option value="MSNR">🔵 MSNR</option>
+              <option value="Alchemist">⚗️ Alchemist</option>
+              <option value="CRT">🎯 CRT</option>
+              <option value="Mixed">🔀 Mixed</option>
+            </select>
+          </div>
+          <div class="form-row"><label>R:R Ratio</label><input type="number" id="tradeRR" placeholder="e.g. 2.5" step="any" /></div>
+        </div>
+        <div class="form-row">
+          <label>Result</label>
+          <div class="result-btns">
+            <button class="res-btn win" onclick="selectResult(this,'WIN')">✅ WIN</button>
+            <button class="res-btn loss" onclick="selectResult(this,'LOSS')">❌ LOSS</button>
+            <button class="res-btn be" onclick="selectResult(this,'BE')">➖ BE</button>
+          </div>
+        </div>
+        <div class="form-row"><label>R Gained</label><input type="number" id="tradeRGained" placeholder="e.g. 2.5 or -1" step="any" /></div>
+        <div class="form-row"><label>Notes / Mistakes</label><textarea id="tradeNotes" placeholder="What did you do well? What to improve?"></textarea></div>
+        <button class="btn-submit" onclick="addTrade()">+ LOG TRADE</button>
+      </div>
+    </div>
+    <div class="panel trades-panel">
+      <div class="panel-header" style="justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:8px;"><span>📋</span><h2>Trade History</h2></div>
+        <button onclick="clearAll()" style="background:none;border:1px solid var(--border);color:var(--muted);padding:4px 10px;border-radius:5px;cursor:pointer;font-size:11px;font-family:var(--font-mono);">CLEAR ALL</button>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">FILTER:</span>
+        <button class="filter-btn active" onclick="filterTrades(this,'ALL')">ALL</button>
+        <button class="filter-btn" onclick="filterTrades(this,'WIN')">WIN</button>
+        <button class="filter-btn" onclick="filterTrades(this,'LOSS')">LOSS</button>
+        <button class="filter-btn" onclick="filterTrades(this,'BE')">BE</button>
+        <button class="filter-btn" onclick="filterTrades(this,'MSNR')">MSNR</button>
+        <button class="filter-btn" onclick="filterTrades(this,'Alchemist')">ALCHEMIST</button>
+        <button class="filter-btn" onclick="filterTrades(this,'CRT')">CRT</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Date</th><th>Pair</th><th>Dir</th><th>Strategy</th><th>Entry</th><th>SL</th><th>TP</th><th>R:R</th><th>Result</th><th>R Gained</th><th>Notes</th><th></th></tr></thead>
+          <tbody id="tradeTableBody"></tbody>
+        </table>
+        <div class="empty-state" id="emptyState"><div class="icon">📊</div><div>No trades logged yet.<br/>Start tracking your trades above!</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+  let trades = JSON.parse(localStorage.getItem('ij_trades') || '[]');
+  let selectedDir = '', selectedResult = '', currentFilter = 'ALL';
+  document.getElementById('tradeDate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('headerDate').innerHTML = new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'}) + '<br><span style="color:var(--accent);font-size:11px;">● LIVE</span>';
+  function selectDir(el, val) { selectedDir = val; document.querySelectorAll('.dir-btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); }
+  function selectResult(el, val) { selectedResult = val; document.querySelectorAll('.res-btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); }
+  function addTrade() {
+    const date = document.getElementById('tradeDate').value;
+    const pair = document.getElementById('tradePair').value.trim().toUpperCase();
+    const entry = document.getElementById('tradeEntry').value;
+    const sl = document.getElementById('tradeSL').value;
+    const tp = document.getElementById('tradeTP').value;
+    const strategy = document.getElementById('tradeStrategy').value;
+    const rr = document.getElementById('tradeRR').value;
+    const rGained = document.getElementById('tradeRGained').value;
+    const notes = document.getElementById('tradeNotes').value.trim();
+    if (!date || !pair || !selectedDir || !selectedResult) { showToast('⚠️ Fill Date, Pair, Direction & Result!'); return; }
+    trades.unshift({ id: Date.now(), date, pair, direction: selectedDir, entry: entry||'-', sl: sl||'-', tp: tp||'-', strategy: strategy||'-', rr: rr||'-', result: selectedResult, rGained: rGained||'0', notes: notes||'' });
+    save(); resetForm(); render(); showToast('✅ Trade logged!');
+  }
+  function resetForm() {
+    ['tradePair','tradeEntry','tradeSL','tradeTP','tradeRR','tradeRGained','tradeNotes'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('tradeStrategy').value = '';
+    document.getElementById('tradeDate').value = new Date().toISOString().slice(0,10);
+    selectedDir = ''; selectedResult = '';
+    document.querySelectorAll('.dir-btn, .res-btn').forEach(b => b.classList.remove('active'));
+  }
+  function deleteTrade(id) { trades = trades.filter(t => t.id !== id); save(); render(); showToast('🗑️ Trade deleted.'); }
+  function clearAll() { if (confirm('Delete ALL trades?')) { trades = []; save(); render(); } }
+  function filterTrades(el, filter) { currentFilter = filter; document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); render(); }
+  function getFiltered() {
+    if (currentFilter === 'ALL') return trades;
+    if (['WIN','LOSS','BE'].includes(currentFilter)) return trades.filter(t => t.result === currentFilter);
+    return trades.filter(t => t.strategy === currentFilter);
+  }
+  function render() {
+    const filtered = getFiltered();
+    const tbody = document.getElementById('tradeTableBody');
+    const empty = document.getElementById('emptyState');
+    if (filtered.length === 0) { tbody.innerHTML = ''; empty.style.display = 'block'; }
+    else {
+      empty.style.display = 'none';
+      tbody.innerHTML = filtered.map((t, i) => {
+        const dirBadge = t.direction === 'LONG' ? '<span class="badge badge-long">▲ LONG</span>' : '<span class="badge badge-short">▼ SHORT</span>';
+        const resBadge = t.result === 'WIN' ? '<span class="badge badge-win">✅ WIN</span>' : t.result === 'LOSS' ? '<span class="badge badge-loss">❌ LOSS</span>' : '<span class="badge badge-be">➖ BE</span>';
+        const stratBadge = t.strategy === 'MSNR' ? '<span class="badge badge-msnr">MSNR</span>' : t.strategy === 'Alchemist' ? '<span class="badge badge-alch">Alchemist</span>' : t.strategy === 'CRT' ? '<span class="badge badge-crt">CRT</span>' : '<span style="color:var(--muted)">'+t.strategy+'</span>';
+        const r = parseFloat(t.rGained); const rClass = r > 0 ? 'r-positive' : r < 0 ? 'r-negative' : 'r-zero'; const rText = r > 0 ? '+'+r+'R' : r+'R';
+        return '<tr><td style="color:var(--muted)">'+(filtered.length-i)+'</td><td>'+t.date+'</td><td style="color:#fff;font-weight:700">'+t.pair+'</td><td>'+dirBadge+'</td><td>'+stratBadge+'</td><td>'+t.entry+'</td><td style="color:var(--red)">'+t.sl+'</td><td style="color:var(--green)">'+t.tp+'</td><td style="color:var(--accent)">'+(t.rr==='-'?'-':t.rr+'R')+'</td><td>'+resBadge+'</td><td class="'+rClass+'">'+rText+'</td><td style="color:var(--muted);max-width:140px;overflow:hidden;text-overflow:ellipsis" title="'+t.notes+'">'+(t.notes||'—')+'</td><td><button class="delete-btn" onclick="deleteTrade('+t.id+')">✕</button></td></tr>';
+      }).join('');
+    }
+    updateStats();
+  }
+  function updateStats() {
+    const all = trades; const total = all.length; const wins = all.filter(t => t.result === 'WIN').length;
+    const wr = total ? Math.round((wins/total)*100) : 0;
+    const totalR = all.reduce((sum,t) => sum+parseFloat(t.rGained||0), 0);
+    const rValues = all.map(t => parseFloat(t.rGained||0));
+    const best = rValues.length ? Math.max(...rValues) : 0; const worst = rValues.length ? Math.min(...rValues) : 0;
+    document.getElementById('statTotal').textContent = total;
+    document.getElementById('statWR').textContent = wr+'%';
+    const rEl = document.getElementById('statR'); rEl.textContent = (totalR>=0?'+':'')+totalR.toFixed(1)+'R'; rEl.className = 'stat-value '+(totalR>0?'green':totalR<0?'red':'yellow');
+    document.getElementById('statBest').textContent = '+'+best.toFixed(1)+'R';
+    document.getElementById('statWorst').textContent = worst.toFixed(1)+'R';
+  }
+  function save() { localStorage.setItem('ij_trades', JSON.stringify(trades)); }
+  function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); }
+  render();
+</script>
+</body>
+</html>
